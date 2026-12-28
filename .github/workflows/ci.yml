@@ -10,12 +10,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: actions/cache@v4
+        id: deps
         with:
-          node-version: '22'
-          cache: 'npm'
+          path: node_modules
+          key: deps-${{ hashFiles('package-lock.json') }}
 
-      - run: npm ci
+      - if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci
 
       - run: npm run build
 
